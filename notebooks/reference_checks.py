@@ -31,33 +31,34 @@ def quiet(word, *args, **kwargs):
 class Result:
     """A simplydata result read with simplydata's own words only (get_column_names, get_column, get_row,
     get_cell_at). result[key, column] is the cell of the one row whose `key` column holds `key`; result.row(1) is the
-    first row as a dict; result[name] or result.column(name) a column as a list; `where` keeps only the rows whose
+    first row as a dict (the kept rows are numbered from 1 here; the positions handed to simplydata count from 0, as
+    simplydata does); result[name] or result.column(name) a column as a list; `where` keeps only the rows whose
     columns hold the given values (read with get_column, so the table itself is not changed)."""
 
     def __init__(self, table, key=None, where=None):
         self.table = table
         self.columns = list(quiet(table.get_column_names))
-        keep = list(range(1, len(self._raw(self.columns[0])) + 1))
+        keep = list(range(len(self._raw(self.columns[0]))))  # simplydata positions, from 0
         for name, value in (where or {}).items():
             values = self._raw(name)
-            keep = [p for p in keep if values[p - 1] == value]
+            keep = [p for p in keep if values[p] == value]
         self.positions = keep
         self.key = key
-        self.index = [self._raw(key)[p - 1] for p in keep] if key else list(range(1, len(keep) + 1))
+        self.index = [self._raw(key)[p] for p in keep] if key else list(range(1, len(keep) + 1))
 
     def _raw(self, name):
         return list(quiet(self.table.get_column, name))
 
     def column(self, name):
         values = self._raw(name)
-        return [values[p - 1] for p in self.positions]
+        return [values[p] for p in self.positions]
 
     def columns_of(self, names):
         """Several columns, row by row (a list of rows)."""
         return [list(values) for values in zip(*(self.column(n) for n in names))]
 
     def row(self, number):
-        """Row `number` (counting from 1, as simplydata does) of the kept rows, as a dict (get_row)."""
+        """Row `number` of the kept rows (row(1) is the first), as a dict: get_row at its simplydata position (from 0)."""
         return quiet(self.table.get_row, position=self.positions[number - 1])
 
     def cell(self, number, name):

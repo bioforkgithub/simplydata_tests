@@ -392,8 +392,8 @@ if sys.platform == "win32":  # print the minus and other signs on Windows consol
 # ---------------------------------------------------------------- reading a simplydata result with simplydata words
 # The simplydata side of a comparison is read out with simplydata's own words only (get_row, get_column_names,
 # count_rows, get_number_at, count); pandas and NumPy are used only on the reference side.
-def read_row(result, row=1) -> dict:
-    """One row of a simplydata result table as {column: value}: result.get_row(row), counting from 1."""
+def read_row(result, row=0) -> dict:
+    """One row of a simplydata result table as {column: value}: result.get_row(row), counting from 0 as simplydata does."""
     import contextlib
     import io
 
@@ -407,7 +407,7 @@ def read_rows(result) -> list[dict]:
     import io
 
     with contextlib.redirect_stdout(io.StringIO()):
-        return [result.get_row(i) for i in range(1, result.count_rows() + 1)]
+        return [result.get_row(i) for i in range(result.count_rows())]
 
 
 def read_rows_by(result, column: str) -> dict:
@@ -417,7 +417,7 @@ def read_rows_by(result, column: str) -> dict:
 
 def read_numbers(numbers) -> list:
     """The values of sdata.numbers, in order (nums.count and nums.get_number_at)."""
-    return [numbers.get_number_at(i) for i in range(1, numbers.count() + 1)]
+    return [numbers.get_number_at(i) for i in range(numbers.count())]
 
 
 # ---------------------------------------------------------------- comparing simplydata with a reference file
