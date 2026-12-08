@@ -1,0 +1,4 @@
+# Installed with: python -m pip install --no-deps -r requirements-nodeps.txt (after requirements.txt).
+# lifelines 0.30.3 declares pandas<3.0 but requirements.txt pins pandas 3.1.2; owner's choice on 2026-12-08: install
+# it anyway and verify (scripts/check_lifelines.py). Its other dependencies are pinned in requirements.txt.
+lifelines==0.30.3

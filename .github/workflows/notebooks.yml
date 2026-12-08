@@ -96,6 +96,9 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
+          # lifelines 0.30.3 declares pandas<3.0 (requirements.txt pins pandas 3.1.2): installed without its dependencies;
+          # owner's choice on 2026-12-08: install it anyway and verify (scripts/check_lifelines.py)
+          python -m pip install --no-deps -r requirements-nodeps.txt
 
       - name: Versions
         run: |
@@ -119,10 +122,19 @@ jobs:
         run: python tests/test_checks.py
 
       - name: Run all notebooks (fails on a notebook error or a new, unexplained FAIL)
+        id: notebooks
         shell: bash
         run: |
           set -o pipefail
+          touch run_started.stamp
           python scripts/run_notebooks.py 2>&1 | tee run_notebooks.log
+
+      # lifelines is installed outside its declared pandas<3.0 limit (owner's choice on 2026-12-08: install anyway and
+      # verify): every lifelines value must be exactly the one saved from the pandas-2 run of 2026-11-24
+      # (tests/lifelines_baseline_2026-11-24.csv, from main); any difference fails the run and is listed.
+      - name: Check every lifelines value against the 2026-11-24 run
+        if: always() && steps.notebooks.outcome != 'skipped'
+        run: python scripts/check_lifelines.py --since run_started.stamp
 
       - name: Keep the executed notebooks and results
         if: always()

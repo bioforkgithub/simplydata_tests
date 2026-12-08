@@ -1,0 +1,51 @@
+file,dataset,method,quantity,reference source,value
+references/09_survival_and_person_time.csv,NCCTG lung,find_survival_over_time (at_time_points),female at 180: survival,lifelines KaplanMeierFitter,0.84240170558778305
+references/09_survival_and_person_time.csv,NCCTG lung,find_survival_over_time (at_time_points),female at 365: survival,lifelines KaplanMeierFitter,0.52646303018590557
+references/09_survival_and_person_time.csv,NCCTG lung,find_survival_over_time (at_time_points),male at 180: survival,lifelines KaplanMeierFitter,0.64446500154178232
+references/09_survival_and_person_time.csv,NCCTG lung,find_survival_over_time (at_time_points),male at 365: survival,lifelines KaplanMeierFitter,0.33608783463937814
+references/09_survival_and_person_time.csv,NCCTG lung,find_survival_over_time (average_time_up_to),female: average days up to 365,lifelines restricted_mean_survival_time,297.46540953203652
+references/09_survival_and_person_time.csv,NCCTG lung,find_survival_over_time (average_time_up_to),male: average days up to 365,lifelines restricted_mean_survival_time,241.49508519205682
+references/09_survival_and_person_time.csv,Channing House,find_survival_over_time (followed_from),survival at 960 months,lifelines KaplanMeierFitter,0.56586962803130869
+references/09_survival_and_person_time.csv,mgus2,"explain_survival (competing_with, cause-specific)",age: coefficient,lifelines CoxPHFitter,0.013038569837089889
+references/09_survival_and_person_time.csv,mgus2,"explain_survival (competing_with, cause-specific)",age: standard error,lifelines CoxPHFitter,0.0082586859121079829
+references/09_survival_and_person_time.csv,mgus2,"explain_survival (competing_with, cause-specific)",sex: M vs F: coefficient,lifelines CoxPHFitter,-0.025137789266591881
+references/09_survival_and_person_time.csv,mgus2,"explain_survival (competing_with, cause-specific)",sex: M vs F: standard error,lifelines CoxPHFitter,0.18845584819288713
+references/09_survival_and_person_time.csv,veteran,explain_survival (allowing_for),trt: test vs standard: coefficient,lifelines CoxPHFitter,0.23283467688949525
+references/09_survival_and_person_time.csv,veteran,explain_survival (allowing_for),trt: test vs standard: standard error,lifelines CoxPHFitter,0.20109874489548657
+references/09_survival_and_person_time.csv,veteran,explain_survival (allowing_for),karno: coefficient,lifelines CoxPHFitter,-0.035801123000162992
+references/09_survival_and_person_time.csv,veteran,explain_survival (allowing_for),karno: standard error,lifelines CoxPHFitter,0.0055301909307331346
+references/09_survival_and_person_time.csv,Stanford heart,explain_survival (followed_from),age: coefficient,lifelines CoxTimeVaryingFitter,0.030536314914173631
+references/09_survival_and_person_time.csv,Stanford heart,explain_survival (followed_from),age: standard error,lifelines CoxTimeVaryingFitter,0.01389278675348634
+references/09_survival_and_person_time.csv,Stanford heart,explain_survival (followed_from),surgery: coefficient,lifelines CoxTimeVaryingFitter,-0.77332764531765374
+references/09_survival_and_person_time.csv,Stanford heart,explain_survival (followed_from),surgery: standard error,lifelines CoxTimeVaryingFitter,0.35966796066706713
+references/09_survival_and_person_time.csv,Stanford heart,explain_survival (followed_from),transplant: coefficient,lifelines CoxTimeVaryingFitter,0.016095605296621667
+references/09_survival_and_person_time.csv,Stanford heart,explain_survival (followed_from),transplant: standard error,lifelines CoxTimeVaryingFitter,0.30858580512729772
+references/09_survival_and_person_time.csv,larynx (KMsurv),explain_survival (distribution weibull),stage: stage 2 vs stage 1: coefficient,lifelines WeibullAFTFitter,-0.14770416062824104
+references/09_survival_and_person_time.csv,larynx (KMsurv),explain_survival (distribution weibull),stage: stage 3 vs stage 1: coefficient,lifelines WeibullAFTFitter,-0.58655844453981809
+references/09_survival_and_person_time.csv,larynx (KMsurv),explain_survival (distribution weibull),stage: stage 4 vs stage 1: coefficient,lifelines WeibullAFTFitter,-1.5440760730488152
+references/09_survival_and_person_time.csv,larynx (KMsurv),explain_survival (distribution weibull),age: coefficient,lifelines WeibullAFTFitter,-0.017463672286031851
+results/09_survival_and_person_time.csv,NCCTG lung,find_survival_over_time (at_time_points),female at 180: survival,lifelines KaplanMeierFitter,0.84240170558778305
+results/09_survival_and_person_time.csv,NCCTG lung,find_survival_over_time (at_time_points),female at 365: survival,lifelines KaplanMeierFitter,0.52646303018590546
+results/09_survival_and_person_time.csv,NCCTG lung,find_survival_over_time (at_time_points),male at 180: survival,lifelines KaplanMeierFitter,0.64446500154178232
+results/09_survival_and_person_time.csv,NCCTG lung,find_survival_over_time (at_time_points),male at 365: survival,lifelines KaplanMeierFitter,0.33608783463937808
+results/09_survival_and_person_time.csv,NCCTG lung,find_survival_over_time (average_time_up_to),female: average days up to 365,lifelines restricted_mean_survival_time,297.46540953203646
+results/09_survival_and_person_time.csv,NCCTG lung,find_survival_over_time (average_time_up_to),male: average days up to 365,lifelines restricted_mean_survival_time,241.49508519205679
+results/09_survival_and_person_time.csv,Channing House,find_survival_over_time (followed_from),survival at 960 months,lifelines KaplanMeierFitter,0.56586962803130858
+results/09_survival_and_person_time.csv,mgus2,"explain_survival (competing_with, cause-specific)",age: coefficient,lifelines CoxPHFitter,0.0130385698370898
+results/09_survival_and_person_time.csv,mgus2,"explain_survival (competing_with, cause-specific)",age: standard error,lifelines CoxPHFitter,0.0082586859121078996
+results/09_survival_and_person_time.csv,mgus2,"explain_survival (competing_with, cause-specific)",sex: M vs F: coefficient,lifelines CoxPHFitter,-0.025137789266591801
+results/09_survival_and_person_time.csv,mgus2,"explain_survival (competing_with, cause-specific)",sex: M vs F: standard error,lifelines CoxPHFitter,0.1884558481928871
+results/09_survival_and_person_time.csv,veteran,explain_survival (allowing_for),trt: test vs standard: coefficient,lifelines CoxPHFitter,0.23283467688949519
+results/09_survival_and_person_time.csv,veteran,explain_survival (allowing_for),trt: test vs standard: standard error,lifelines CoxPHFitter,0.20109874489548649
+results/09_survival_and_person_time.csv,veteran,explain_survival (allowing_for),karno: coefficient,lifelines CoxPHFitter,-0.035801123000162902
+results/09_survival_and_person_time.csv,veteran,explain_survival (allowing_for),karno: standard error,lifelines CoxPHFitter,0.0055301909307330999
+results/09_survival_and_person_time.csv,Stanford heart,explain_survival (followed_from),age: coefficient,lifelines CoxTimeVaryingFitter,0.0305363149141736
+results/09_survival_and_person_time.csv,Stanford heart,explain_survival (followed_from),age: standard error,lifelines CoxTimeVaryingFitter,0.0138927867534863
+results/09_survival_and_person_time.csv,Stanford heart,explain_survival (followed_from),surgery: coefficient,lifelines CoxTimeVaryingFitter,-0.77332764531765374
+results/09_survival_and_person_time.csv,Stanford heart,explain_survival (followed_from),surgery: standard error,lifelines CoxTimeVaryingFitter,0.35966796066706708
+results/09_survival_and_person_time.csv,Stanford heart,explain_survival (followed_from),transplant: coefficient,lifelines CoxTimeVaryingFitter,0.016095605296621601
+results/09_survival_and_person_time.csv,Stanford heart,explain_survival (followed_from),transplant: standard error,lifelines CoxTimeVaryingFitter,0.30858580512729772
+results/09_survival_and_person_time.csv,larynx (KMsurv),explain_survival (distribution weibull),stage: stage 2 vs stage 1: coefficient,lifelines WeibullAFTFitter,-0.14770416062824099
+results/09_survival_and_person_time.csv,larynx (KMsurv),explain_survival (distribution weibull),stage: stage 3 vs stage 1: coefficient,lifelines WeibullAFTFitter,-0.58655844453981798
+results/09_survival_and_person_time.csv,larynx (KMsurv),explain_survival (distribution weibull),stage: stage 4 vs stage 1: coefficient,lifelines WeibullAFTFitter,-1.5440760730488152
+results/09_survival_and_person_time.csv,larynx (KMsurv),explain_survival (distribution weibull),age: coefficient,lifelines WeibullAFTFitter,-0.017463672286031798

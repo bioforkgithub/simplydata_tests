@@ -112,6 +112,9 @@ jobs:
           grep -v '^simplydata' requirements.txt > /tmp/requirements-gaps-b.txt
           python -m pip install -r /tmp/requirements-gaps-b.txt
           python -m pip install "simplydata[r] @ git+https://github.com/bioforkgithub/simplydata@3fd3b8591ecc5165b8b85e18f76f199f1876071a"
+          # lifelines 0.30.3 declares pandas<3.0 (requirements.txt pins pandas 3.1.2): installed without its dependencies;
+          # owner's choice on 2026-12-08: install it anyway and verify (scripts/check_lifelines.py)
+          python -m pip install --no-deps -r requirements-nodeps.txt
 
       - name: Machine
         if: steps.pick.outputs.run == 'yes'
