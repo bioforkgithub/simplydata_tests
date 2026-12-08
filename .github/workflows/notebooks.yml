@@ -72,7 +72,9 @@ jobs:
           "agricolae", "blockrand", "survey", "BayesFactor", "carData", "signal",
           "e1071", "WRS2", "Hmisc", "fitdistrplus", "onewaytests", "crank", "goftest", "kSamples", "randtests", "perm",
           "fBasics", "multcomp", "VGAM");
-          install.packages(pkgs); for (p in pkgs) library(p, character.only = TRUE)'
+          install.packages(pkgs);
+          if (!requireNamespace("epitools", quietly = TRUE)) install.packages("https://cran.r-project.org/src/contrib/Archive/epitools/epitools_0.5-10.1.tar.gz", repos = NULL, type = "source");
+          for (p in pkgs) library(p, character.only = TRUE)'
 
       # Bayesian models (notebook 17) run on rstanarm; binary builds come from Posit's public package manager.
       - name: Install R packages for Bayesian models
