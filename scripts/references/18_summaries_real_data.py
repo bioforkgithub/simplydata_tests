@@ -415,10 +415,10 @@ if HAS_R:
 
 measured_rows = air.dropna(subset=["Ozone"]).assign(month=lambda d: "month " + d["Month"].astype(int).astype(str))
 measured = sdata.table(measured_rows)
-measured.count_each("month", interval=95)
+measured.count_each("month", in_percent=True, interval=95)
 
 if HAS_R:
-    found = rows(quiet(measured.count_each, "month", interval=95))
+    found = rows(quiet(measured.count_each, "month", in_percent=True, interval=95))
     order = sorted(range(len(found["month"])), key=lambda i: found["month"][i])   # by month, as R's table
     found = {c: [v[i] for i in order] for c, v in found.items()}
     lo, hi = [c for c in list(found) if "low" in c][0], [c for c in list(found) if "high" in c][0]
