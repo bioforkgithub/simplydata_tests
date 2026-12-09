@@ -1,12 +1,18 @@
 # The versions the notebooks were run with (see each notebook's first output).
 # R parts also need R itself (4.x) with its recommended packages (MASS, survival); see README.md.
-# simplydata main at commit 3f0192b (PR #56: the combined statistics PR; not yet released on PyPI)
-simplydata[r] @ git+https://github.com/bioforkgithub/simplydata@3f0192b207f63836c505e4da99e0c2bc8b7cbd9e
+# simplydata main at commit dffa0f0 (PR #119, after the NumPy words of PR #113; not yet released on PyPI)
+simplydata[r] @ git+https://github.com/bioforkgithub/simplydata@dffa0f0514dbf6b918e0a2524adf42c0de07c2d9
 numpy==2.5.5
-pandas==2.3.3
+pandas==3.1.2
 scipy==1.18.1
 statsmodels==0.15.0
-lifelines==0.30.3
+# lifelines 0.30.3 (the newest) declares pandas<3.0, so it is in requirements-nodeps.txt, installed after this file with
+# pip install --no-deps (owner's choice, 2026-12-08: install it anyway and verify; scripts/check_lifelines.py fails the
+# run when any lifelines value differs from the pandas-2 run of 2026-11-24). Its other dependencies, at the versions
+# of that run:
+autograd==1.9.1
+autograd-gamma==0.5.0
+formulaic==1.2.2
 matplotlib==3.11.2
 seaborn==0.13.2
 rpy2==3.6.9

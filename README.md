@@ -243,13 +243,20 @@ With pip (Python 3.11 to 3.13):
 python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
 python -m pip install -r requirements.txt
+python -m pip install --no-deps -r requirements-nodeps.txt
 ```
+
+lifelines 0.30.3 (the newest) declares pandas<3.0, and simplydata now needs pandas 3, so lifelines is installed
+without its dependencies (they are pinned in `requirements.txt`). The notebooks workflow then checks that every
+lifelines value is exactly the one from the last run with pandas 2 (2026-11-24), and fails if any differs
+(`scripts/check_lifelines.py`).
 
 With conda (also installs R and the R packages the notebooks use, except four that are on CRAN only):
 
 ```
 conda env create -f environment.yml
 conda activate simplydata_tests
+python -m pip install --no-deps -r requirements-nodeps.txt
 ```
 
 `requirements.txt` pins simplydata to commit 3fd3b85 of its main branch (installed from GitHub, as it is not yet

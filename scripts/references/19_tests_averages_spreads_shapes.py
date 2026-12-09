@@ -35,7 +35,7 @@ if HAS_R:
 
 
 def one(word, *args, **options):
-    """The one-row answer of a simplydata test word, without its printout, read with table.get_row(1)."""
+    """The one-row answer of a simplydata test word, without its printout, read with table.get_row(0)."""
     return read_row(quiet(word, *args, **options))
 
 

@@ -101,6 +101,7 @@ jobs:
           "fBasics", "multcomp", "VGAM", "rstanarm", "rstan", "posterior", "BiocManager");
           lib <- Sys.getenv("R_LIBS_USER"); dir.create(lib, recursive = TRUE, showWarnings = FALSE);
           miss <- setdiff(pkgs, rownames(installed.packages())); if (length(miss)) install.packages(miss, lib = lib);
+          if (!requireNamespace("epitools", quietly = TRUE)) install.packages("https://cran.r-project.org/src/contrib/Archive/epitools/epitools_0.5-10.1.tar.gz", lib = lib, repos = NULL, type = "source");
           if (!requireNamespace("qvalue", quietly = TRUE)) BiocManager::install("qvalue", update = FALSE, ask = FALSE, lib = lib);
           for (p in c(pkgs, "qvalue")) library(p, character.only = TRUE)'
 
@@ -111,6 +112,9 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
+          # lifelines 0.30.3 declares pandas<3.0 (requirements.txt pins pandas 3.1.2): installed without its dependencies;
+          # owner's choice on 2026-12-08: install it anyway and verify (scripts/check_lifelines.py)
+          python -m pip install --no-deps -r requirements-nodeps.txt
 
       - name: Versions and machine
         run: |

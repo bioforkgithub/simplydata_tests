@@ -182,7 +182,8 @@ def r_run(code: str, data: pd.DataFrame | dict | None = None, packages: tuple = 
             elif pd.api.types.is_numeric_dtype(values):
                 env[name] = vectors.FloatVector(values.astype(float).tolist())
             else:
-                env[name] = vectors.StrVector(values.astype(str).tolist())
+                # str() of each value, as astype(str) gave before pandas 3 (pandas 3 keeps an empty cell as NaN there)
+                env[name] = vectors.StrVector([str(v) for v in values.tolist()])
     found = ro.r["eval"](ro.r["parse"](text=code), env)
     out = {}
     for name, value in zip(found.names, found):
@@ -392,8 +393,8 @@ if sys.platform == "win32":  # print the minus and other signs on Windows consol
 # ---------------------------------------------------------------- reading a simplydata result with simplydata words
 # The simplydata side of a comparison is read out with simplydata's own words only (get_row, get_column_names,
 # count_rows, get_number_at, count); pandas and NumPy are used only on the reference side.
-def read_row(result, row=1) -> dict:
-    """One row of a simplydata result table as {column: value}: result.get_row(row), counting from 1."""
+def read_row(result, row=0) -> dict:
+    """One row of a simplydata result table as {column: value}: result.get_row(row), counting from 0 as simplydata does."""
     import contextlib
     import io
 
@@ -407,7 +408,7 @@ def read_rows(result) -> list[dict]:
     import io
 
     with contextlib.redirect_stdout(io.StringIO()):
-        return [result.get_row(i) for i in range(1, result.count_rows() + 1)]
+        return [result.get_row(i) for i in range(result.count_rows())]
 
 
 def read_rows_by(result, column: str) -> dict:
@@ -417,7 +418,45 @@ def read_rows_by(result, column: str) -> dict:
 
 def read_numbers(numbers) -> list:
     """The values of sdata.numbers, in order (nums.count and nums.get_number_at)."""
-    return [numbers.get_number_at(i) for i in range(1, numbers.count() + 1)]
+    return [numbers.get_number_at(i) for i in range(numbers.count())]
+
+
+# Since simplydata's reflex names #2 and #10 (2026-12-02), fit_line and fit_formula give one row per term with
+# fit_curve's columns ("term", "estimate", "standard error", "95 % CI low", "95 % CI high" ...) instead of one wide
+# row. These two read the term rows (read_rows) back into the names of the wide row the notebooks were written
+# for, so every check reads the same number as before.
+_TERM_COLUMNS = ("term", "estimate", "standard error", "statistic name", "statistic", "degrees of freedom",
+                 "p-value", "95 % CI low", "95 % CI high")
+
+
+def _empty(value) -> bool:
+    return value is None or (isinstance(value, float) and math.isnan(value))
+
+
+def read_line(result, x: str) -> dict:
+    """fit_line's term rows as its old wide row: "intercept" and "slope" (the x row; with_bends= keeps its own term
+    names, "bend 1", "slope 1" ...), "<term> standard error", "<term> 95 % CI low"/"high", and the fit's own columns
+    ("R squared", "rows", "Davies p-value" ...). An empty cell is left out, as the wide row had no such column."""
+    out = {}
+    for row in read_rows(result):
+        name = {"(intercept)": "intercept", x: "slope"}.get(row["term"], row["term"])
+        out[name] = row["estimate"]
+        for column in ("standard error", "95 % CI low", "95 % CI high"):
+            if not _empty(row[column]):
+                out[f"{name} {column}"] = row[column]
+        out.update({c: v for c, v in row.items() if c not in _TERM_COLUMNS and not _empty(v)})
+    return out
+
+
+def read_formula(result) -> dict:
+    """fit_formula's rows (one per letter) as its old wide row: "<letter>", "standard error of <letter>", and the
+    fit's own columns ("residual standard error", "converged", "note" ...)."""
+    out = {}
+    for row in read_rows(result):
+        out[row["term"]] = row["estimate"]
+        out[f"standard error of {row['term']}"] = row["standard error"]
+        out.update({c: v for c, v in row.items() if c not in _TERM_COLUMNS})
+    return out
 
 
 # ---------------------------------------------------------------- comparing simplydata with a reference file

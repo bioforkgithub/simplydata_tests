@@ -34,7 +34,7 @@ These three were section A in the results for 0.2.0. Rerun on commit 37afb81:
 | finding (0.2.0) | 0.2.0 | main 37afb81 |
 |---|---|---|
 | A1, NIST Filip with `fit_curve(of_degree=10)` | estimates 7.84 to 7.86 digits; standard errors wrong (intercept 45.68 for 298.08, x^4 4.277 for 71.65) or NaN (x^5 to x^10) | all 11 estimates 13.35 to 13.57 digits, all 11 standard errors 13.59 to 13.65 digits (intercept 298.0845, x^4 71.6479); the 22 FAILs against NIST now pass |
-| A2, NIST BoxBOD from NIST's far start 1 | ended at b1 = 172.5, b2 = 110.9 with R squared 0.00 and still said `converged = "yes"` | still ends there (as SciPy does; R `nls` stops with an error), but now says `converged = "no"` and prints that the search may have stopped in a flat region, naming other start values or `search="whole range"`; notebook 06 checks both (2 comparisons pass). The wrong estimates are now B5 |
+| A2, NIST BoxBOD from NIST's far start 1 | ended at b1 = 172.5, b2 = 110.9 with R squared 0.00 and still said `converged = "yes"` | still ends there (as SciPy does; R `nls` stops with an error), but now says `converged = "no"` and prints that the search may have stopped in a flat region, naming other start values or `search="whole range"`; notebook 06 checks both (2 comparisons pass). The wrong estimates are now B5. Since simplydata commit c94ece8 (2026-12-02, owner's decision: trust region is `fit_formula`'s default) the fit from start 1 reaches the certified answer and says `converged = "yes"`, so these 2 checks have no wrong fit to warn about (C34) |
 | A3, `arctan` in formulas (NIST Roszman1) | not in the formula reader: 2 SKIPs | Roszman1 fitted from both starts: estimates 6.22 to 7.32 digits, standard errors 6.40 to 7.27, residual SD 11.3; equal to SciPy; R `nls` within 1.2e-7 to 6.5e-7 (34 comparisons pass) |
 
 How A1 was fixed: `fit_curve_core` now maps x onto [-1, 1] (NumPy's polynomial domain), fits statsmodels WLS there, and turns the estimates and covariance back into those of the raw powers with statsmodels `t_test`. This also lifted NIST Wampler4 and the Wampler5 x^4 term above 9 digits (B4). On near-exact fits it costs a little (A4).
@@ -159,6 +159,8 @@ simplydata gives 0.10000000055879354; certified 0.1. pandas `std()` and R `sd()`
 ### B5. NIST BoxBOD from the far start: the estimates miss, as in SciPy and R
 
 From NIST's start 1, `fit_formula` ends at b1 = 172.5, b2 = 110.9 (certified 213.81 and 0.5472), with residual SD 49.4 (certified 17.09) and infinite standard errors: 5 FAILs against NIST. SciPy `curve_fit` ends at the same point and R `nls` stops with an error. Since the A2 fix, simplydata says `converged = "no"` and tells the user to try other start values. From start 2 everything passes.
+
+**Since simplydata commit c94ece8** (2026-12-02, owner's decision: trust region, SciPy `least_squares(method="trf")`, is `fit_formula`'s default for nonlinear fits) the fit from start 1 reaches the certified answer (b1 = 213.809, b2 = 0.54724, residual SD 17.088): the 5 start-1 B5 FAILs now pass (rerun against simplydata main dffa0f0, run 48307355024). Their rows stay in `results/known_fails.csv`; a B row that passes is not reported. The 2 A2 checks now fail instead: C34.
 
 ### B6. Standard errors from finite-difference second derivatives (GEV fits, the Box-Cox interval)
 
@@ -887,3 +889,27 @@ segmented 2.3.0 among them); their values moved in the last digits only, and no 
 32): 26,718 comparisons, 26,264 agree, 0 simplydata error – being fixed, 64 explained difference – reference, 22
 explained difference – machine, 366 explained difference – precision limit, 0 difference not yet explained, 0 waiting
 for word, 2 skipped.
+
+### C34. NIST BoxBOD from start 1: the A2 checks expect a wrong fit that trust region no longer gives
+
+Notebook 06, `fit_formula (start 1)` on NIST BoxBOD, the 2 checks of A2: "says not converged when the fit is wrong
+(1 = yes)" and "note says the search stopped in a flat region (1 = yes)", both 0 against the expected 1. They were
+written for the fit of 0.2.0 to main 3f0192b, which ended at b1 = 172.5, b2 = 110.9 (B5). simplydata commit c94ece8
+(2026-12-02, owner's decision) made trust region `fit_formula`'s default for nonlinear fits; from start 1 the fit now
+reaches the certified answer (b1 = 213.809409, b2 = 0.5472375, residual SD 17.088072) and rightly says
+`converged = "yes"` with the note "converged". The expected values assume a wrong fit, so it is the expectation, not
+simplydata, that no longer fits; the checks and their expected values are kept unchanged. Found in the rerun against
+simplydata main dffa0f0 (run 48307355024, Ubuntu) and the same on Windows. Explained difference – reference, 2 rows.
+
+### lifelines outside its pandas<3.0 limit: values checked to 12 significant digits
+
+lifelines 0.30.3 declares pandas<3.0, and the runs install it with pandas 3.1.2 without its dependencies (owner's
+choice, 2026-12-08). `scripts/check_lifelines.py` (the workflow step "Check every lifelines value against the
+2026-11-24 run") compares every lifelines value of notebook 09 (references/ and results/) with the value saved from
+the pandas-2 run of 2026-11-24 (`tests/lifelines_baseline_2026-11-24.csv`). It first asked for exact equality; on
+pandas 3, 20 of the 50 values moved, each only in the 16th to 17th significant digit (machine rounding; for example
+-1.5440760730488152 against -1.544076073048815). Owner's decision on 2026-12-09 ("keep it 12 significant digits"): a
+value passes when abs(now - saved) <= 0.5e-11 * abs(saved), and a saved 0 must stay exactly 0. Each value is printed
+as exactly equal or agreeing to 12 significant digits; a larger difference, a missing value or a new value still
+fails the step and is listed. This is not a comparison of simplydata: no notebook check, tolerance or
+`results/known_fails.csv` row changed.
