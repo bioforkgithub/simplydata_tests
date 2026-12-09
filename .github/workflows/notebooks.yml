@@ -130,8 +130,10 @@ jobs:
           python scripts/run_notebooks.py 2>&1 | tee run_notebooks.log
 
       # lifelines is installed outside its declared pandas<3.0 limit (owner's choice on 2026-12-08: install anyway and
-      # verify): every lifelines value must be exactly the one saved from the pandas-2 run of 2026-11-24
-      # (tests/lifelines_baseline_2026-11-24.csv, from main); any difference fails the run and is listed.
+      # verify): every lifelines value must agree to 12 significant digits (abs(now - saved) <= 0.5e-11 * abs(saved);
+      # a saved 0 stays exactly 0) with the one saved from the pandas-2 run of 2026-11-24
+      # (tests/lifelines_baseline_2026-11-24.csv, from main): on pandas 3 its values move only in the 16th to 17th
+      # digit (machine rounding); owner's decision on 2026-12-09. Any other difference fails the run and is listed.
       - name: Check every lifelines value against the 2026-11-24 run
         if: always() && steps.notebooks.outcome != 'skipped'
         run: python scripts/check_lifelines.py --since run_started.stamp

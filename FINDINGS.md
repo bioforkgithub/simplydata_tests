@@ -900,3 +900,16 @@ reaches the certified answer (b1 = 213.809409, b2 = 0.5472375, residual SD 17.08
 `converged = "yes"` with the note "converged". The expected values assume a wrong fit, so it is the expectation, not
 simplydata, that no longer fits; the checks and their expected values are kept unchanged. Found in the rerun against
 simplydata main dffa0f0 (run 48307355024, Ubuntu) and the same on Windows. Explained difference – reference, 2 rows.
+
+### lifelines outside its pandas<3.0 limit: values checked to 12 significant digits
+
+lifelines 0.30.3 declares pandas<3.0, and the runs install it with pandas 3.1.2 without its dependencies (owner's
+choice, 2026-12-08). `scripts/check_lifelines.py` (the workflow step "Check every lifelines value against the
+2026-11-24 run") compares every lifelines value of notebook 09 (references/ and results/) with the value saved from
+the pandas-2 run of 2026-11-24 (`tests/lifelines_baseline_2026-11-24.csv`). It first asked for exact equality; on
+pandas 3, 20 of the 50 values moved, each only in the 16th to 17th significant digit (machine rounding; for example
+-1.5440760730488152 against -1.544076073048815). Owner's decision on 2026-12-09 ("keep it 12 significant digits"): a
+value passes when abs(now - saved) <= 0.5e-11 * abs(saved), and a saved 0 must stay exactly 0. Each value is printed
+as exactly equal or agreeing to 12 significant digits; a larger difference, a missing value or a new value still
+fails the step and is listed. This is not a comparison of simplydata: no notebook check, tolerance or
+`results/known_fails.csv` row changed.

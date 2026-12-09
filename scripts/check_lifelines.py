@@ -7,10 +7,13 @@ This script is the verification. Every lifelines value in
 - references/09_survival_and_person_time.csv (what lifelines gave; written by scripts/references/09_...py), and
 - results/09_survival_and_person_time.csv (the reference column the notebook compared simplydata with)
 
-must be exactly equal to the value saved in tests/lifelines_baseline_2026-11-24.csv: the same files as committed on
-main from the fifth pass (run 45443130321, 2026-11-24, pandas 2.3.3, simplydata 3f0192b). The files keep 17
-significant digits, which give back the same double, so equal means the same number, with no tolerance. A value
-that differs, a lifelines row that is missing and a lifelines row that is new each fail the check and are listed.
+must agree to 12 significant digits with the value saved in tests/lifelines_baseline_2026-11-24.csv: the same files
+as committed on main from the fifth pass (run 45443130321, 2026-11-24, pandas 2.3.3, simplydata 3f0192b). The rule:
+abs(now - saved) <= 0.5e-11 * abs(saved); a saved value of exactly 0 must still be exactly 0. The owner decided this
+on 2026-12-09 ("keep it 12 significant digits"): on pandas 3, outside lifelines' declared pandas<3.0 limit, its values
+moved only in the 16th to 17th significant digit (machine rounding), so exact equality was replaced by 12 significant
+digits. Each value is printed as exactly equal or agreeing to 12 significant digits. A value that differs by more, a
+lifelines row that is missing and a lifelines row that is new each fail the check and are listed.
 
     python scripts/check_lifelines.py --since run_started.stamp   # after the notebooks ran (the workflows)
     python scripts/check_lifelines.py --make-baseline origin/main  # how the baseline file was written
@@ -35,6 +38,14 @@ FILES = {
     "results/09_survival_and_person_time.csv": ("reference source", "reference"),
 }
 KEY = ("dataset", "method", "quantity")
+RELATIVE = 0.5e-11  # 12 significant digits (owner's decision, 2026-12-09)
+
+
+def agrees(new: float, old: float) -> bool:
+    """The same to 12 significant digits: abs(new - old) <= 0.5e-11 * abs(old); a saved 0 must stay exactly 0."""
+    if old == 0:
+        return new == 0
+    return abs(new - old) <= RELATIVE * abs(old)
 
 
 def lifelines_rows(name: str, text: str) -> dict[tuple, str]:
@@ -74,24 +85,34 @@ def check(since: Path) -> int:
         if path.stat().st_mtime <= since.stat().st_mtime:
             problems.append(f"{name} was not written by this run (older than {since.name})")
         now.update(lifelines_rows(name, path.read_text(encoding="utf-8")))
-    same = 0
+    exact = close = 0
+    lines = []
     for key, old in saved.items():
         new = now.get(key)
         where = f"{key[0]} | {key[1]} | {key[2]} | {key[3]} | {key[4]}"
         if new is None:
             problems.append(f"MISSING  {where}: saved {old}, no value now")
-        elif float(new) != float(old):
-            problems.append(f"DIFFERS  {where}: saved {old}, now {new}")
+        elif float(new) == float(old):
+            exact += 1
+            lines.append(f"EXACTLY EQUAL                    {where}: {new}")
+        elif agrees(float(new), float(old)):
+            close += 1
+            lines.append(f"AGREES TO 12 SIGNIFICANT DIGITS  {where}: saved {old}, now {new} "
+                         f"(relative difference {abs(float(new) - float(old)) / abs(float(old)):.1e})")
         else:
-            same += 1
+            problems.append(f"DIFFERS  {where}: saved {old}, now {new} (more than 12 significant digits apart)")
     for key in now.keys() - saved.keys():
         problems.append(f"NEW      {' | '.join(key)}: {now[key]} (not in the baseline)")
-    print(f"lifelines values: {same} of {len(saved)} exactly equal to the 2026-11-24 run (pandas 2.3.3)")
+    for line in lines:
+        print(line)
+    print(f"lifelines values: {exact + close} of {len(saved)} agree to 12 significant digits with the 2026-11-24 run "
+          f"(pandas 2.3.3) ({exact} exactly equal)")
     for p in problems:
         print(p)
     if problems:
         print(f"\nFAILED: {len(problems)} problem(s) above. lifelines runs here outside its declared pandas<3.0 "
-              "limit, so its values count only when every one is the same as on 2026-11-24.")
+              "limit, so its values count only when every one agrees to 12 significant digits with 2026-11-24 "
+              "(owner's decision, 2026-12-09).")
         return 1
     return 0
 
