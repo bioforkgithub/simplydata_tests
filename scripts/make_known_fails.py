@@ -203,6 +203,8 @@ def finding_id(row: pd.Series) -> str | None:
     if nb == "06_curves_and_dose_response" and ds.startswith("NIST") and method.startswith("fit_formula"):
         if ds == "NIST BoxBOD" and method == "fit_formula (start 1)" and ref == "NIST certified":
             return "B5"
+        if ds == "NIST BoxBOD" and method == "fit_formula (start 1)" and ref == "expected (A2)":
+            return "C34"   # trust region (simplydata c94ece8) now reaches the certified fit; A2 expects a wrong one
         if ref.startswith("expected"):
             return None
         return "B1"
