@@ -65,7 +65,7 @@ for name in NIST_UNIVARIATE:
     problem = read_nist(name)
     values = problem.data["y"].to_numpy()
     NIST_DATA[name] = problem.data[["y"]]
-    nums = sdata.numbers(values.tolist())
+    nums = sdata.number_list(values.tolist())
     ds = f"NIST {name}"
     checks.compare(ds, "nums.find_average", "mean", quiet(nums.find_average), problem.certified["mean"],
                    "NIST certified", 9, "lre")
@@ -95,7 +95,7 @@ for _n, _f in NIST_DATA.items():
 
 airquality = rd.r_dataset("airquality")
 print(airquality.head())
-ozone = sdata.numbers(airquality["Ozone"].tolist())
+ozone = sdata.number_list(airquality["Ozone"].tolist())
 ozone.count_each()
 
 ds = "airquality Ozone"

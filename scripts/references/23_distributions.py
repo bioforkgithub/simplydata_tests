@@ -250,7 +250,7 @@ for name, (estimates, ses, frozen, k_params, r_name) in FITS.items():
                    "2k - 2 log L", ITERATIVE, "relative")
     checks.compare(ds, f'table.fit_distribution_to ("{name}")', "BIC", row["BIC"], k_params * np.log(n) - 2 * ll,
                    "k log n - 2 log L", ITERATIVE, "relative")
-    via_numbers = quiet(sdata.numbers(ozone.tolist()).fit_distribution, distribution=name).show_parameters()
+    via_numbers = quiet(sdata.number_list(ozone.tolist()).fit_distribution, distribution=name).show_parameters()
     for p_name, value in estimates.items():
         key = p_name if p_name in via_numbers else p_name.replace("_", " ")
         checks.compare(ds, f'nums.fit_distribution (distribution="{name}")', p_name, via_numbers[key], value,
@@ -267,7 +267,7 @@ for name, (estimates, ses, frozen, k_params, r_name) in FITS.items():
                            "R fitdistrplus fitdist (reltol 1e-14)", ITERATIVE, "relative")
 
 for word, call in [("table.fit_distribution_to", lambda: quiet(air.fit_distribution_to, "Ozone", "gamma", fixed={"shape": 2})),
-                   ("nums.fit_distribution", lambda: quiet(sdata.numbers(ozone.tolist()).fit_distribution, "gamma",
+                   ("nums.fit_distribution", lambda: quiet(sdata.number_list(ozone.tolist()).fit_distribution, "gamma",
                                                            fixed={"shape": 2}))]:
     row = read_row(quiet(call().turn_into_table))
     rate = 2 / ozone.mean()
@@ -282,7 +282,7 @@ discoveries = rd.r_dataset("discoveries")
 discoveries_counts = discoveries.rename(columns={discoveries.columns[-1]: "count"})[["count"]]
 counts = discoveries.iloc[:, -1].to_numpy(dtype=float)
 ds = "discoveries 1860-1959 (R datasets)"
-inventions = sdata.numbers(counts.tolist())
+inventions = sdata.number_list(counts.tolist())
 row = read_row(quiet(quiet(inventions.fit_distribution, distribution="poisson").turn_into_table))
 print(row)
 pcol = [c for c in row if c in ("average", "lambda", "rate")][0]

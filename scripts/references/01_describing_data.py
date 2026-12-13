@@ -40,13 +40,9 @@ for name in NIST_UNIVARIATE:
     ds = f"NIST {name}"
     certified(ds, "find_average_of", "mean", d.certified["mean"], name)
     certified(ds, "find_standard_deviation_of", "standard deviation", d.certified["standard deviation"], name)
-    if len(d.data) < 4:
-        ref.skip(ds, "find_autocorrelation_of", "lag-1 autocorrelation", "NIST certified",
-                 f"simplydata gives no number: find_autocorrelation_of asks for at least 4 values and {name} has "
-                 f"{len(d.data)}")
-        ref.rows[-1]["url"] = NIST_URL.format(name=name)
-    else:
-        certified(ds, "find_autocorrelation_of", "lag-1 autocorrelation", d.certified["autocorrelation"], name)
+    # every dataset, NumAcc1 (3 values) too: find_autocorrelation_of works from 2 values since simplydata 0.3.0
+    # (it asked for at least 4 before, and NumAcc1 was a SKIP)
+    certified(ds, "find_autocorrelation_of", "lag-1 autocorrelation", d.certified["autocorrelation"], name)
     ref.compare(ds, "find_median_of", "median", None, r_run("list(m = median(y))", d.data)["m"], "R median",
                 RELATIVE, "relative")
     ref.rows[-1]["url"] = R_MEDIAN

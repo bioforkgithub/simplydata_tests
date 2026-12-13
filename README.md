@@ -63,16 +63,31 @@ are those of the GitHub Actions run of the pull request (Ubuntu); the stored res
 
 ## What the comparisons found
 
-The results files as stored here (the pull request's run 45443130321 on GitHub Actions, every notebook with simplydata main
-[3f0192b](https://github.com/bioforkgithub/simplydata/commit/3f0192b207f63836c505e4da99e0c2bc8b7cbd9e), 2026-11-24, fifth pass):
+The results files as stored here (the pull request's run 49122128097 on GitHub Actions, 2026-12-13, every notebook with
+simplydata **0.3.0** from PyPI, commit [5054859](https://github.com/bioforkgithub/simplydata/commit/5054859363150d66520a648365002d6cc8afa694),
+sixth pass):
 
 | notebooks | comparisons | agrees | simplydata error – being fixed | explained difference – reference | explained difference – machine | explained difference – precision limit | difference not yet explained | waiting for word | skipped |
 |---|---|---|---|---|---|---|---|---|---|
-| 01 to 08 | 1884 | 1743 | 0 | 5 | 10 | 125 | 0 | 0 | 1 |
-| 09 to 17 | 2732 | 2689 | 0 | 20 | 1 | 22 | 0 | 0 | 0 |
+| 01 to 08 | 1884 | 1812 | 0 | 7 | 0 | 65 | 0 | 0 | 0 |
+| 09 to 17 | 2732 | 2690 | 0 | 20 | 0 | 22 | 0 | 0 | 0 |
 | 18 to 24 | 2368 | 2345 | 0 | 21 | 0 | 1 | 0 | 0 | 1 |
-| 25 to 32 | 19734 | 19487 | 0 | 18 | 11 | 218 | 0 | 0 | 0 |
-| all | 26718 | 26264 | 0 | 64 | 22 | 366 | 0 | 0 | 2 |
+| 25 to 33 | 21217 | 20959 | 0 | 18 | 11 | 218 | 0 | 0 | 11 |
+| all | 28201 | 27806 | 0 | 66 | 11 | 306 | 0 | 0 | 12 |
+
+**Sixth pass (simplydata 0.3.0, 2026-12-13).** simplydata 0.3.0 removed the old word names (renamed in 0.2.0 and the
+reflex-names rounds); the notebooks and reference scripts used 14 of them in 58 places, and now use the new words
+(`sdata.number_list`, `table.find_agreement_between`, `chart.draw_forecast` ...); the labels of the checks are
+unchanged. No new FAIL: every one of the 383 FAILs is explained in FINDINGS.md and listed in `results/known_fails.csv`.
+NIST NumAcc1's lag-1 autocorrelation, skipped until now, is compared and agrees with the certified -0.5 (0.3.0 works
+from 2 values). The 12 skipped: `compare_matched_columns(based_on="averages")` (notebook 20; 0.3.0 still stops: the
+repeated-measures ANOVA on averages comes later, and the same ANOVA is compared through
+`compare_averages_of(matched_by=)` in notebook 19), and 11 numbers that `check_model_of(show="numbers")` has given since
+the reruns of 2026-12-08 and 2026-12-09 (Durbin-Watson, Goldfeld-Quandt, White's specification test, RESET,
+Harvey-Collier, Rainbow and the Lagrange multiplier test of linearity, notebook 25) that have no reference yet.
+Notebook 33 (added on 2026-12-09) is in the 25 to 33 row. The rows near the 6-digit line (B1) and one row of C21 move
+between agrees, machine, precision limit and reference with the runner machine, as FINDINGS.md says. See FINDINGS.md,
+"Sixth pass".
 
 **Fourth pass (simplydata main a5a8ff0).** The 29 rows left as "simplydata error – being fixed" turned out not to be
 simplydata errors, and none is left: the textbook Wald intervals of the attributable fractions against R epiR's, which

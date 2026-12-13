@@ -153,7 +153,7 @@ trial = sdata.table(lung)
 ds = "NCCTG lung cancer trial (R survival lung)"
 totals = lung.groupby("sex")[["died", "time"]].sum()
 for per, interval in [(1000, 95), (365.25, 99)]:
-    found = keyed(table_of(trial.rate_of, "died", time="time", for_each_group_in="sex", per=per, interval=interval), "group")
+    found = keyed(table_of(trial.find_rate_of, "died", time="time", for_each_group_in="sex", per=per, interval=interval), "group")
     lo_c = [c for c in columns_of(found) if "CI low" in c][0]
     hi_c = [c for c in columns_of(found) if "CI high" in c][0]
     for sex in ("female", "male"):
