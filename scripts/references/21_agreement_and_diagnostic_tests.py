@@ -61,7 +61,7 @@ def compare_many(dataset, method, found, reference, reference_name, tolerance=CL
 diagnoses = rd.r_dataset("diagnoses", "irr")
 raters = list(diagnoses.columns)
 psych = sdata.table(diagnoses)
-psych.agreement_between("rater1", "rater2")
+psych.find_agreement_between("rater1", "rater2")
 
 ds = "diagnoses (R irr example; Fleiss 1971)"
 
@@ -94,7 +94,7 @@ def cohen_kappa(a, b, categories, weights=None):
 
 categories = sorted(set(diagnoses.values.ravel()))
 kappa, se, se0 = cohen_kappa(diagnoses["rater1"], diagnoses["rater2"], categories)
-found = one(psych.agreement_between, "rater1", "rater2")
+found = one(psych.find_agreement_between, "rater1", "rater2")
 compare_many(ds, "agreement_between (2 columns of categories: Cohen's kappa)", found,
              {"estimate": kappa, "estimate 95 % CI low": kappa - stats.norm.ppf(0.975) * se,
               "estimate 95 % CI high": kappa + stats.norm.ppf(0.975) * se, "statistic": kappa / se0,
@@ -110,7 +110,7 @@ n_r = counts.sum(axis=1)[0]
 p_j = counts.sum(axis=0) / counts.sum()
 P_i = ((counts ** 2).sum(axis=1) - n_r) / (n_r * (n_r - 1))
 fleiss = (P_i.mean() - (p_j ** 2).sum()) / (1 - (p_j ** 2).sum())
-found = one(psych.agreement_between, *raters)
+found = one(psych.find_agreement_between, *raters)
 checks.compare(ds, "agreement_between (3 or more columns of categories: Fleiss' kappa)", "estimate", found["estimate"],
                fleiss, "Fleiss (1971), NumPy", CLOSED, "relative")
 if HAS_R:
@@ -125,7 +125,7 @@ levels = [f"rating {v}" for v in range(1, 7)]
 anx_text = "rating " + anxiety.astype(int).astype(str)
 ds = "anxiety (R irr example)"
 for near, irr_weight in [("linear", "equal"), ("quadratic", "squared")]:
-    found = one(sdata.table(anx_text).agreement_between, "rater1", "rater2", near_misses=near, in_order=levels)
+    found = one(sdata.table(anx_text).find_agreement_between, "rater1", "rater2", near_misses=near, in_order=levels)
     kappa, se, se0 = cohen_kappa(anx_text["rater1"], anx_text["rater2"], levels, near)
     checks.compare(ds, f'agreement_between (near_misses="{near}", in_order=)', "estimate", found["estimate"], kappa,
                    "weighted kappa written out, NumPy", CLOSED, "relative")
@@ -182,7 +182,7 @@ forms[("different per row", "agreement", "one rater")] = ((msr - msw) / (msr + (
 forms[("different per row", "agreement", "average of raters")] = ((msr - msw) / msr, Fw, 1 - 1 / flw, 1 - 1 / fuw)
 anx_t = sdata.table(anxiety)
 for (who, checking, of), (estimate, F_value, low, high) in forms.items():
-    found = one(anx_t.agreement_between, *anxiety.columns, raters=who, checking_for=checking, of=of)
+    found = one(anx_t.find_agreement_between, *anxiety.columns, raters=who, checking_for=checking, of=of)
     label = f'agreement_between (raters="{who}", checking_for="{checking}", of="{of}")'
     compare_many(ds, label, found, {"estimate": estimate, "statistic": F_value, "estimate 95 % CI low": low,
                                     "estimate 95 % CI high": high}, "McGraw & Wong (1996), NumPy")
@@ -206,7 +206,7 @@ for (who, checking, of), (estimate, F_value, low, high) in forms.items():
             compare_many(ds, label, found, {"estimate": r["estimate"], "estimate 95 % CI low": r["low"],
                                             "estimate 95 % CI high": r["high"]}, "R psych ICC")
 for interval in (90, 99):
-    found = one(anx_t.agreement_between, *anxiety.columns, checking_for="consistency", interval=interval)
+    found = one(anx_t.find_agreement_between, *anxiety.columns, checking_for="consistency", interval=interval)
     a_ = (100 - interval) / 200
     flx, fux = F / z(1 - a_, n - 1, (n - 1) * (k - 1)), F * z(1 - a_, (n - 1) * (k - 1), n - 1)
     lo_c = [c for c in found if "CI low" in c][0]
@@ -250,7 +250,7 @@ assert round(krippendorff(nmm_units, "nominal"), 3) == 0.743 and round(krippendo
 
 for name, frame, metric, columns in [("anxiety (R irr example)", anxiety, "interval", list(anxiety.columns)),
                                      ("diagnoses (R irr example; Fleiss 1971)", diagnoses, "nominal", raters)]:
-    found = one(sdata.table(frame).agreement_between, *columns, test_method="krippendorff")
+    found = one(sdata.table(frame).find_agreement_between, *columns, test_method="krippendorff")
     units = [list(row) for row in frame[columns].itertuples(index=False)]
     checks.compare(name, 'agreement_between (test_method="krippendorff")', "estimate", found["estimate"],
                    krippendorff(units, metric), f"Krippendorff (2011) coincidence matrix, NumPy ({metric})", CLOSED,
@@ -276,7 +276,7 @@ for name, frame, a, b in [("anxiety (R irr example)", anxiety, "rater1", "rater2
     var_z = ((1 - r_ ** 2) * rc ** 2 / ((1 - rc ** 2) * r_ ** 2) + 2 * rc ** 3 * (1 - rc) * u ** 2 / (r_ * (1 - rc ** 2) ** 2)
              - rc ** 4 * u ** 4 / (2 * r_ ** 2 * (1 - rc ** 2) ** 2)) / (nn - 2)
     zc = np.arctanh(rc)
-    found = one(sdata.table(frame).agreement_between, a, b, test_method="lin")
+    found = one(sdata.table(frame).find_agreement_between, a, b, test_method="lin")
     compare_many(name, 'agreement_between (test_method="lin")', found,
                  {"estimate": rc, "estimate 95 % CI low": np.tanh(zc - stats.norm.ppf(0.975) * np.sqrt(var_z)),
                   "estimate 95 % CI high": np.tanh(zc + stats.norm.ppf(0.975) * np.sqrt(var_z))},
@@ -284,7 +284,7 @@ for name, frame, a, b in [("anxiety (R irr example)", anxiety, "rater1", "rater2
 
 
 for interval in (95, 90):
-    found = one(sdata.table(creatinine).limits_of_agreement, "serum", "plasma", interval=interval)
+    found = one(sdata.table(creatinine).find_limits_of_agreement, "serum", "plasma", interval=interval)
     d = (creatinine["serum"] - creatinine["plasma"]).to_numpy()
     nn, mean_d, s = len(d), d.mean(), d.std(ddof=1)
     t_q = stats.t.ppf(1 - (100 - interval) / 200, nn - 1)
@@ -305,7 +305,7 @@ hs = load_csv("holzinger_swineford_1939.csv")
 for name, frame, items in [("Holzinger & Swineford (1939) x4, x5, x6", hs, ["x4", "x5", "x6"]),
                            ("anxiety (R irr example)", anxiety, list(anxiety.columns))]:
     for interval in (95, 90):
-        found = table_of(sdata.table(frame).reliability_of, items, interval=interval)
+        found = table_of(sdata.table(frame).find_reliability_of, items, interval=interval)
         Xi = frame[items].to_numpy(dtype=float)
         nn, kk = Xi.shape
 

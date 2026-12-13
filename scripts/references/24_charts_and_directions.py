@@ -285,7 +285,7 @@ for k_, value in enumerate(ok):
 
 creatinine = load_csv("creatinine.csv")
 ds = "creatinine, serum and plasma (R mcr)"
-fig = drawn(sdata.chart(creatinine).difference_dots(first="serum", second="plasma"))
+fig = drawn(sdata.chart(creatinine).draw_difference_dots(first="serum", second="plasma"))
 d = dots(fig.axes[0])
 mean_pair = (creatinine["serum"] + creatinine["plasma"]).to_numpy() / 2
 diff = (creatinine["serum"] - creatinine["plasma"]).to_numpy()
@@ -302,7 +302,7 @@ compare_curve(ds, "difference_dots", "the three lines (lower limit, average, upp
 asah = rd.r_dataset("aSAH", "pROC")
 checks.data("asah", asah)
 ds = "aSAH (R pROC example; Turck et al. 2010)"
-fig = drawn(sdata.chart(asah).trade_off_curve(score="s100b", truth="outcome"))
+fig = drawn(sdata.chart(asah).draw_trade_off_curve(score="s100b", truth="outcome"))
 roc_line = max(fig.axes[0].get_lines(), key=lambda l: len(l.get_xdata()))
 rx, ry = xy(roc_line)
 score = asah["s100b"].to_numpy()

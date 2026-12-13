@@ -439,7 +439,8 @@ if HAS_R:
     compare_many("SAS FREQ example (R DescTools CochranQTest example)", "compare_matched_columns (yes/no columns: Cochran's Q)",
                  found, r, "R DescTools CochranQTest")
 checks.skip("rounding first base", 'compare_matched_columns (based_on="averages")', "repeated-measures ANOVA",
-            "R", 'simplydata says based_on="averages" is not here yet (it points to compare_averages_of(matched_by=))')
+            "R", 'simplydata 0.3.0 still stops: compare_matched_columns compares ranks for now (the Friedman test); '
+            'based_on="averages" (the repeated-measures ANOVA on averages) comes later')
 
 
 hedenfalk = load_csv("hedenfalk_p.csv")

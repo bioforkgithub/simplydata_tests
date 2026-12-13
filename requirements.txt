@@ -1,8 +1,8 @@
 # The versions the notebooks were run with (see each notebook's first output).
 # R parts also need R itself (4.x) with its recommended packages (MASS, survival); see README.md.
-# simplydata main at commit a90c9ae (PR #122, after the NumPy words of PRs #113 and #120; not yet released on PyPI);
-# [xarray] for the netCDF files and the NumPy files kept on disk of notebook 33
-simplydata[r,xarray] @ git+https://github.com/bioforkgithub/simplydata@a90c9ae6a77a9f6e7782b4c6fe1b00c7068b5c9e
+# simplydata 0.3.0 from PyPI (released 2026-12-12; simplydata commit 5054859, PR #134; the old word names stopped
+# working in it); [xarray] for the netCDF files and the NumPy files kept on disk of notebook 33
+simplydata[r,xarray]==0.3.0
 numpy==2.5.5
 pandas==3.1.2
 scipy==1.18.1

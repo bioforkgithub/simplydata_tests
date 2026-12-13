@@ -596,7 +596,7 @@ earth = pd.DataFrame({"density": r_run("list(x = earthden)")["x"]})
 potatoes = rd.r_dataset("sweetpotato", "randtests")
 for name, frame, column in [("density of the earth (R randtests runs.test example; Brownlee 1965)", earth, "density"),
                             ("sweet potato yield 1868-1937 (R randtests)", potatoes, "yield")]:
-    found = one(sdata.table(frame).check_if_random_order, column)
+    found = one(sdata.table(frame).check_random_order, column)
     if HAS_R:
         r = r_run("""rt <- randtests::runs.test(y); list(statistic = unname(rt$statistic), `p-value` = rt$p.value,
             runs = unname(rt$runs))""", {"y": frame[column]})
