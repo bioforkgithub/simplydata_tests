@@ -913,3 +913,52 @@ value passes when abs(now - saved) <= 0.5e-11 * abs(saved), and a saved 0 must s
 as exactly equal or agreeing to 12 significant digits; a larger difference, a missing value or a new value still
 fails the step and is listed. This is not a comparison of simplydata: no notebook check, tolerance or
 `results/known_fails.csv` row changed.
+
+## Sixth pass: simplydata 0.3.0 from PyPI, 2026-12-13
+
+The pin moved from simplydata main a90c9ae to the release 0.3.0 (PyPI, 2026-12-12; commit 5054859, PR #134). 0.3.0
+removed the 213 old word names (PR #131); an old name now stops with a MissingWordError that names the new word. The
+notebooks and reference scripts used 14 of them, in 58 places, and now use the new words: `sdata.numbers` ->
+`sdata.number_list`; on tables `reliability_of`, `rate_of`, `agreement_between`, `limits_of_agreement` ->
+`find_reliability_of`, `find_rate_of`, `find_agreement_between`, `find_limits_of_agreement`, and
+`check_if_random_order` -> `check_random_order`; on charts `difference_dots`, `trade_off_curve`,
+`autocorrelation_bars`, `cross_correlation_bars`, `lag_dots`, `trend_and_season`, `forecast`, `forest_plot` ->
+`draw_...`. They are exactly the 14 words that printed a rename note in the run of 2026-12-09 (48359732433). The
+labels of the checks (dataset, method, quantity: the keys of `results/` and `results/known_fails.csv`) are unchanged.
+Three renamed options still print a note (`test=` and `method=` -> `test_method=`, `bayesian=True` ->
+`test_method="bayesian"`); 0.3.0 keeps them working for one more release, so they are left as they are for now.
+
+Every notebook ran again on GitHub Actions (the pull request's run 49122128097, AMD EPYC 9V74): no notebook stopped
+with an error and there is no new FAIL; all 383 FAILs are listed in `results/known_fails.csv`.
+
+**The two skipped checks.**
+- Notebook 01, NIST NumAcc1, lag-1 autocorrelation: `find_autocorrelation_of` asked for at least 4 values, and
+  NumAcc1 has 3. simplydata 0.3.0 works from 2 values (statsmodels `acf`, as R `acf()`), so the reference script now
+  writes NIST's certified r(1) = -0.5 (exact) for NumAcc1 too: simplydata gives -0.5, LRE 15 (agrees).
+- Notebook 20, rounding first base, `compare_matched_columns(based_on="averages")`, repeated-measures ANOVA: still
+  skipped. simplydata 0.3.0 stops with "compare_matched_columns() compares ranks for now (the Friedman test); the
+  repeated-measures ANOVA on averages comes later" (table/more_tests.py), so there is no number to compare; the reason
+  in the reference file now quotes 0.3.0's message (it said before that simplydata points to
+  `compare_averages_of(matched_by=)`, which 0.3.0's message no longer says). The repeated-measures ANOVA itself is
+  compared through `compare_averages_of(matched_by="Plant")` on CO2 uptake in notebook 19 (F, Greenhouse-Geisser
+  p-value and epsilon against R `aov` with `Error()`), and agrees.
+
+**11 more skipped, notebook 25.** `check_model_of(show="numbers")` on LifeCycleSavings now also gives the
+Durbin-Watson statistic, the Goldfeld-Quandt test (F), White's specification test (chi-square, df, p-value), the RESET
+test (F), the Harvey-Collier test (t), the Rainbow test (F) and the Lagrange multiplier test of linearity (chi-square,
+df, p-value) (simplydata `regression_checks`, statsmodels `durbin_watson`, `het_goldfeldquandt`, `spec_white`,
+`linear_reset`, `linear_harvey_collier`, `linear_rainbow`, `linear_lm`). `scripts/references/25_models_outcomes.py`
+has no reference for them yet, so `check_all` records each as SKIP with the reason "no reference value for this
+quantity" (they were already skipped in the runs of 2026-12-09). They wait for R references (lmtest `dwtest`,
+`gqtest`, `resettest`, `harvtest`, `raintest`, and the auxiliary regressions of White's and the linearity test).
+
+**Labels that moved** (against the run of 2026-12-09 on main a90c9ae): NIST NumAcc1 autocorrelation, skipped ->
+agrees; 7 B1 rows of notebook 27 (NIST problems near the 6-digit line) between agrees, machine and precision limit,
+as B1 says they move with the runner; one C21 row of notebook 25 (MASS `polr`, Type (Atrium) standard error, listed
+for Ubuntu in `results/known_fails.csv`) agrees -> reference. R `forecast` 9.1.0 (was 9.0.2) is named in the
+reference source of notebook 29; its values gave the same labels.
+
+**Totals of the sixth pass** (simplydata 0.3.0, GitHub Actions run 49122128097; notebooks 01 to 33): 28,201
+comparisons, 27,806 agree, 0 simplydata error – being fixed, 66 explained difference – reference, 11 explained
+difference – machine, 306 explained difference – precision limit, 0 difference not yet explained, 0 waiting for
+word, 12 skipped.
